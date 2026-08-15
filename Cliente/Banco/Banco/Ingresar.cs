@@ -1,0 +1,88 @@
+﻿namespace Banco
+{
+    public partial class Ingresar : Form
+    {
+        public Ingresar()
+        {
+            InitializeComponent();
+            WindowState = FormWindowState.Maximized;
+            Text = "Ingresar";
+
+            var pictureBoxIzquierda = new PictureBox
+            {
+                Image = Properties.Resources.logo,
+                SizeMode = PictureBoxSizeMode.Zoom,
+                Size = new System.Drawing.Size(300, 300),
+                Location = new System.Drawing.Point(30, 10),
+                BackColor = System.Drawing.Color.Transparent
+            };
+            Controls.Add(pictureBoxIzquierda);
+
+            // PictureBox en la esquina superior derecha
+            var pictureBoxDerecha = new PictureBox
+            {
+                Image = Properties.Resources.logo,
+                SizeMode = PictureBoxSizeMode.Zoom,
+                Size = new System.Drawing.Size(300, 300),
+                // Calcula la posición derecha según el ancho del formulario
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                Location = new System.Drawing.Point(this.ClientSize.Width - 321, 10), // 64 + 10 de margen
+                BackColor = System.Drawing.Color.Transparent
+            };
+            Controls.Add(pictureBoxDerecha);
+
+            // Asegura que la imagen derecha se mantenga en la esquina al redimensionar
+            this.Resize += (s, e) =>
+            {
+                pictureBoxDerecha.Location = new System.Drawing.Point(this.ClientSize.Width - 74, 10);
+            };
+
+            AutoScaleMode = AutoScaleMode.Dpi;
+        }
+
+        private void label1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label2_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void Ingresar_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label3_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label4_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void textBox1_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void textBox2_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label5_Click(object sender, EventArgs e)
+        {
+
+        }
+    }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "sistema-de-integraci-n-gesti-n-bancaria",
+  "version": "1.0.0",
+  "description": "Sistema de integración para la gestión de procesos bancarios incluyendo préstamos, domiciliación bancaria y transacciones",
+  "main": "index.js",
+  "scripts": {
+    "prestart": "npm install",
+    "start": "node index.js"
+  },
+  "keywords": [
+    "swagger"
+  ],
+  "license": "Unlicense",
+  "private": true,
+  "dependencies": {
+    "connect": "^3.2.0",
+    "js-yaml": "^3.3.0",
+    "mysql2": "^3.10.2",
+    "nodemailer": "^6.9.14",
+    "oas3-tools": "^2.2.3"
+  }
+}

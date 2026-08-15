@@ -1,0 +1,1464 @@
+openapi: 3.0.0
+info:
+  title: Sistema de integración - Gestión Bancaria
+  description: "Sistema de integración para la gestión de procesos bancarios incluyendo\
+    \ préstamos, domiciliación bancaria y transacciones"
+  version: 1.0.0
+servers:
+- url: http://localhost:8081/GestionBancaria/1.0.0
+  description: Sistema de integración - gestión bancaria
+tags:
+- name: Clientes
+- name: Cuentas
+- name: Prestamos
+- name: Transaccion
+- name: Notificaciones
+- name: Condiciones
+- name: DomiciliacionBancaria
+- name: Fondos
+- name: ControlLimites
+- name: Documentacion
+- name: Informe
+- name: Nominas
+- name: Tarifas
+- name: Monedas
+- name: Avales
+  description: Operaciones relacionadas con los avales
+paths:
+  /Cliente/Consultar/{dni}:
+    get:
+      tags:
+      - Clientes
+      summary: Consulta la información de un cliente
+      operationId: consultarCliente
+      parameters:
+      - name: dni
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Cliente consultado correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cliente"
+        "400":
+          description: No se ha podido consultar la información del cliente.
+      x-swagger-router-controller: Clientes
+  /Cliente/datos:
+    get:
+      tags:
+      - Clientes
+      summary: Extrae los datos del cliente para la domiciliación
+      operationId: obtenerDatosCliente
+      parameters:
+      - name: dni
+        in: query
+        description: DNI del cliente para obtener sus datos
+        required: true
+        style: form
+        explode: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Datos del cliente recuperados correctamente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cliente"
+        "400":
+          description: Parámetros inválidos
+        "404":
+          description: Cliente no encontrado
+      x-swagger-router-controller: Clientes
+  /Cliente/enviar:
+    post:
+      tags:
+      - Clientes
+      summary: Envia los datos del cliente
+      operationId: enviaDatosCliente
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Cliente"
+        required: true
+      responses:
+        "200":
+          description: Cliente enviado correctamente
+        "400":
+          description: Error al enviar el cliente
+      x-swagger-router-controller: Clientes
+  /Cliente/validar:
+    put:
+      tags:
+      - Clientes
+      summary: Verifica que los campos obligatorios del cliente estén completos
+      operationId: validarCamposCliente
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Cliente"
+        required: true
+      responses:
+        "200":
+          description: Validación realizada correctamente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultadoValidacion"
+        "400":
+          description: Datos incorrectos
+      x-swagger-router-controller: Clientes
+  /Cliente/verificar:
+    get:
+      tags:
+      - Clientes
+      summary: Contrasta los datos del cliente con la base de datos interna
+      operationId: verificarDatosCliente
+      parameters:
+      - name: dni
+        in: query
+        description: DNI del cliente a verificar
+        required: true
+        style: form
+        explode: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Verificación completada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultadoVerificacion"
+        "400":
+          description: Parámetros inválidos
+        "404":
+          description: Cliente no encontrado
+      x-swagger-router-controller: Clientes
+  /Condiciones/Prestamo:
+    get:
+      tags:
+      - Condiciones
+      summary: Consulta las condiciones de los préstamos disponibles
+      operationId: consultarCondicionesPrestamo
+      responses:
+        "200":
+          description: Condiciones de préstamo recuperadas correctamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Condicion"
+                x-content-type: application/json
+        "404":
+          description: No se encontraron condiciones de préstamo
+      x-swagger-router-controller: Condiciones
+  /ControlLimites/consultar:
+    get:
+      tags:
+      - ControlLimites
+      summary: Consulta los límites de depósito aplicables al cliente
+      operationId: consultarLimitesDeposito
+      parameters:
+      - name: tipoCliente
+        in: query
+        description: Tipo de cliente para determinar límites aplicables
+        required: true
+        style: form
+        explode: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Límites de depósito recuperados correctamente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LimitesDeposito"
+        "400":
+          description: Parámetros inválidos
+      x-swagger-router-controller: ControlLimites
+  /ControlLimites/moneda:
+    get:
+      tags:
+      - ControlLimites
+      summary: Valida si la moneda es aceptada por el sistema
+      operationId: validarTipoMoneda
+      parameters:
+      - name: codigoMoneda
+        in: query
+        description: Código de la moneda a validar
+        required: true
+        style: form
+        explode: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Validación de moneda completada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultadoValidacionMoneda"
+        "400":
+          description: Parámetros inválidos
+      x-swagger-router-controller: ControlLimites
+  /Cuenta/{dni}/actualizar/saldo:
+    put:
+      tags:
+      - Cuentas
+      summary: Actualiza el saldo de la cuenta del cliente
+      operationId: actualizarSaldoCuenta
+      parameters:
+      - name: dni
+        in: path
+        description: DNI del Cliente
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - cantidad
+              properties:
+                cantidad:
+                  type: number
+                  example: 500.75
+      responses:
+        "200":
+          description: Saldo actualizado correctamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensaje:
+                    type: string
+                    example: Saldo actualizado correctamente.
+        "400":
+          description: "Error, el saldo no se pudo actualizar"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensaje:
+                    type: string
+                    example: No se encontró la cuenta para el cliente e iban indicados.
+      x-swagger-router-controller: Cuentas
+  /Cuenta/{dni}/consultar/activa:
+    get:
+      tags:
+      - Cuentas
+      summary: Consulta si la cuenta del cliente está activa
+      operationId: consultarCuentaActiva
+      parameters:
+      - name: dni
+        in: path
+        description: DNI del Cliente
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: iban
+        in: query
+        description: IBAN de la cuenta a consultar
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Indica si la cuenta está activa
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensaje:
+                    type: string
+                    example: La cuenta ES9820385778983000760236 está activa.
+        "404":
+          description: No se pudo obtener la actividad de la cuenta
+      x-swagger-router-controller: Cuentas
+  /Cuenta/{dni}/consultar/historial:
+    get:
+      tags:
+        - Cuentas
+      summary: Consultar historial de la cuenta del cliente
+      operationId: consultarHistorialCuenta
+      parameters:
+        - name: dni
+          in: path
+          description: DNI del Cliente
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: string
+        - name: iban
+          in: query
+          description: IBAN de la cuenta a consultar
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Se obtuvo el historial de la cuenta
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Cuenta"
+                x-content-type: application/json
+        "400":
+          description: Se obtuvo el historial de la cuenta
+        "404":
+          description: No se pudo obtener el historial de la cuenta
+      x-swagger-router-controller: Cuentas
+  /Cuenta/{dni}/consultar/saldo:
+    get:
+      tags:
+      - Cuentas
+      summary: Consulta el saldo de la cuenta del cliente
+      operationId: consultaSaldoCuenta
+      parameters:
+      - name: dni
+        in: path
+        description: DNI para obtener la cuenta del cliente
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Saldo del cliente obtenido correctamente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cuenta"
+        "400":
+          description: Error al obtener el saldo del cliente
+      x-swagger-router-controller: Cuentas
+  /Cuenta/{dni}:
+    get:
+      tags:
+      - Cuentas
+      summary: Comprueba los datos de las cuentas de clientes
+      operationId: comprobarDatosCuentas
+      parameters:
+      - name: dni
+        in: path
+        description: DNI del cliente para consultar sus cuentas específicas
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Datos de cuentas recuperados correctamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Cuenta"
+                x-content-type: application/json
+        "400":
+          description: Parámetros inválidos
+        "404":
+          description: No se encontraron cuentas para el DNI especificado
+      x-swagger-router-controller: Cuentas
+  /Documentacion/generar:
+    post:
+      tags:
+      - Documentacion
+      summary: Genera un informe detallado de la domiciliación
+      operationId: generarInforme
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolicitudInforme"
+        required: true
+      responses:
+        "200":
+          description: Informe generado correctamente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InformeDetallado"
+        "400":
+          description: Datos incorrectos o insuficientes
+      x-swagger-router-controller: Documentacion
+  /DomiciliacionBancaria/finalizar:
+    post:
+      tags:
+      - DomiciliacionBancaria
+      summary: Finaliza una solicitud de domiciliación bancaria
+      operationId: finalizarDomiciliacion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FinalizacionDomiciliacion"
+        required: true
+      responses:
+        "200":
+          description: Solicitud de domiciliación finalizada correctamente
+        "400":
+          description: Datos incorrectos o insuficientes
+        "404":
+          description: Domiciliación no encontrada
+      x-swagger-router-controller: DomiciliacionBancaria
+  /DomiciliacionBancaria/iniciar:
+    post:
+      tags:
+      - DomiciliacionBancaria
+      summary: Inicia una nueva solicitud de domiciliación bancaria
+      operationId: iniciarDomiciliacion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolicitudDomiciliacion"
+        required: true
+      responses:
+        "201":
+          description: Solicitud de domiciliación iniciada correctamente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespuestaDomiciliacion"
+        "400":
+          description: Datos incorrectos o insuficientes
+      x-swagger-router-controller: DomiciliacionBancaria
+  /Fondos/validar:
+    get:
+      tags:
+      - Fondos
+      summary: Valida el origen de los fondos mediante registros históricos
+      operationId: validarOrigenFondos
+      parameters:
+      - name: numeroCuenta
+        in: query
+        description: Número de cuenta para validar fondos
+        required: true
+        style: form
+        explode: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Validación de origen de fondos completada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultadoValidacionFondos"
+        "400":
+          description: Parámetros inválidos
+        "404":
+          description: Cuenta no encontrada
+      x-swagger-router-controller: Fondos
+  /Informe:
+    post:
+      tags:
+      - Informe
+      summary: Informe de la transaccion
+      operationId: informeTransaccion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InformeBody"
+        required: true
+      responses:
+        "200":
+          description: Informe generado correctamente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Informe"
+        "400":
+          description: "Error, los datos son incorrectos"
+      x-swagger-router-controller: Informe
+  /Informe/ConcesionPrestamo:
+    post:
+      tags:
+      - Informe
+      summary: Genera un Informe para la concesión de un préstamo
+      operationId: generarInformeConcesionPrestamo
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InformeConcesionPrestamoBody"
+        required: true
+      responses:
+        "200":
+          description: Informe generado correctamente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Informe"
+        "400":
+          description: Datos incorrectos o insuficientes
+      x-swagger-router-controller: Informe
+  /Informe/DenegacionPrestamo:
+    post:
+      tags:
+      - Informe
+      summary: Genera un Informe para la denegación de un préstamo
+      operationId: generarInformeDenegacionPrestamo
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InformeDenegacionPrestamoBody"
+        required: true
+      responses:
+        "200":
+          description: Informe generado correctamente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Informe"
+        "400":
+          description: Datos incorrectos o insuficientes
+      x-swagger-router-controller: Informe
+  /Monedas/:
+    get:
+      tags:
+      - Monedas
+      summary: Verifica si el tipo de moneda es válido
+      operationId: verificarTipoMoneda
+      responses:
+        "200":
+          description: Moneda válida
+        "400":
+          description: Moneda no válida
+      x-swagger-router-controller: Monedas
+  /Notificacion/ConcesionPrestamo:
+    post:
+      tags:
+      - Notificaciones
+      summary: Notifica la concesión de un préstamo al cliente
+      operationId: notificarConcesionPrestamo
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificacionConcesionPrestamoBody"
+        required: true
+      responses:
+        "200":
+          description: Notificación enviada correctamente
+        "400":
+          description: Datos incorrectos o insuficientes
+      x-swagger-router-controller: Notificaciones
+  /Notificacion/DenegacionPrestamo:
+    post:
+      tags:
+      - Notificaciones
+      summary: Notifica la denegación de un préstamo al cliente
+      operationId: notificarDenegacionPrestamo
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificacionDenegacionPrestamoBody"
+        required: true
+      responses:
+        "200":
+          description: Notificación enviada correctamente
+        "400":
+          description: Datos incorrectos o insuficientes
+      x-swagger-router-controller: Notificaciones
+  /Notificacion/enviar:
+    post:
+      tags:
+      - Notificaciones
+      summary: Envía una notificación al cliente
+      operationId: enviarNotificacion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificacionGeneral"
+        required: true
+      responses:
+        "200":
+          description: Notificación enviada correctamente
+        "400":
+          description: Datos incorrectos o insuficientes
+      x-swagger-router-controller: Notificaciones
+  /Notificacion/error:
+    post:
+      tags:
+      - Notificaciones
+      summary: Notificar que la transaccion tuvo error
+      operationId: notificarErrorTransaccion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificacionErrorBody"
+        required: true
+      responses:
+        "200":
+          description: Notificacion enviada correctamente
+        "400":
+          description: "Error, los datos son incorrectos"
+      x-swagger-router-controller: Notificaciones
+  /Notificacion/exito:
+    post:
+      tags:
+      - Notificaciones
+      summary: Notificar que la transaccion fue un exito
+      operationId: notificarExitoTransaccion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificacionExitoBody"
+        required: true
+      responses:
+        "200":
+          description: Notificacion enviada correctamente
+        "400":
+          description: "Error, los datos son incorrectos"
+      x-swagger-router-controller: Notificaciones
+  /Nomina/{dni}:
+    get:
+      tags:
+      - Nominas
+      summary: Consulta la nómina de un cliente
+      operationId: consultarNominaCliente
+      parameters:
+      - name: dni
+        in: path
+        description: DNI del cliente para consultar su nómina
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Nómina del cliente encontrada correctamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Nomina"
+                x-content-type: application/json
+        "400":
+          description: Datos inválidos proporcionados
+        "404":
+          description: No se encontraron nóminas para el cliente especificado
+      x-swagger-router-controller: Nominas
+  /Prestamo/Cliente/save:
+    post:
+      tags:
+      - Prestamos
+      summary: Guarda los datos de un nuevo préstamo
+      operationId: guardarPrestamoCliente
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Prestamo"
+        required: true
+      responses:
+        "201":
+          description: Préstamo guardado correctamente
+        "400":
+          description: Error en los datos proporcionados
+      x-swagger-router-controller: Prestamos
+  /Prestamo/Cliente/{dni}:
+    get:
+      tags:
+      - Prestamos
+      summary: Consulta los préstamos de un cliente
+      operationId: consultarPrestamosCliente
+      parameters:
+      - name: dni
+        in: path
+        description: DNI del cliente para el que se consultan los préstamos
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Prestamos del cliente encontrados correctamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Prestamo"
+                x-content-type: application/json
+        "400":
+          description: Datos inválidos proporcionados
+        "404":
+          description: No se encontraron préstamos para el cliente especifica
+      x-swagger-router-controller: Prestamos
+  /Tarifas/moneda:
+    get:
+      tags:
+      - Tarifas
+      summary: Consulta las tarifas por cambio de moneda
+      operationId: consultarTarifasCambioMoneda
+      responses:
+        "200":
+          description: Tarifas obtenidas correctamente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tarifa"
+        "404":
+          description: Tarifas no encontradas
+      x-swagger-router-controller: Tarifas
+  /Tarifas/transferir:
+    get:
+      tags:
+      - Tarifas
+      summary: Consulta las tarifas aplicables a las transferencias
+      operationId: consultarTarifasTransferencia
+      responses:
+        "200":
+          description: Tarifas obtenidas correctamente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tarifa"
+        "404":
+          description: Tarifas no encontradas
+      x-swagger-router-controller: Tarifas
+  /Transaccion/Consultar/{iban}:
+    get:
+      tags:
+      - Transaccion
+      summary: Consulta la transaccion realizada por el cliente (escogiendo la cuenta)
+      operationId: transaccionConsultar
+      parameters:
+      - name: iban
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Transaccion consultada correctamente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaccion"
+        "400":
+          description: No se ha podido obtener la transaccion
+      x-swagger-router-controller: Transaccion
+  /Transaccion/Importe/enviar:
+    post:
+      tags:
+      - Transaccion
+      summary: Envia el importe
+      operationId: enviarImporteTransaccion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Transaccion"
+        required: true
+      responses:
+        "200":
+          description: Transaccion envia importe
+        "400":
+          description: Error en el envio
+      x-swagger-router-controller: Transaccion
+  /Transferencia/Tarifas/save:
+    post:
+      tags:
+      - Tarifas
+      summary: Actualiza la tarifa de una transferencia
+      operationId: actualizarTarifa
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TarifaActualizarBody"
+        required: true
+      responses:
+        "200":
+          description: Tarifa actualizada correctamente
+        "400":
+          description: Datos incorrectos o insuficientes
+      x-swagger-router-controller: Tarifas
+  /Aval/{dni}:
+    get:
+      tags:
+      - Avales
+      summary: Consulta un aval por DNI
+      operationId: obtenerAvalPorDni
+      parameters:
+      - name: dni
+        in: path
+        description: DNI del aval
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Aval encontrado correctamente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Aval"
+        "404":
+          description: Aval no encontrado
+      x-swagger-router-controller: Avales
+  /Prestamo/{id}/avales:
+    post:
+      tags:
+      - Prestamos
+      summary: Asocia uno o más avales a un préstamo
+      operationId: asociarAvalesAPrestamo
+      parameters:
+      - name: id
+        in: path
+        description: ID del préstamo
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: "#/components/schemas/Aval"
+        required: true
+      responses:
+        "200":
+          description: Avales asociados correctamente
+        "400":
+          description: Error en los datos proporcionados
+      x-swagger-router-controller: Prestamos
+components:
+  schemas:
+    Nomina:
+      required:
+      - cantidad
+      - dni
+      - fecha
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        dni:
+          type: string
+          example: 12345678A
+        cantidad:
+          type: number
+          format: float
+          example: 1200.5
+        fecha:
+          type: string
+          format: date
+        empresa:
+          type: string
+          example: Acme Corp
+      example:
+        fecha: 2025-04-01T00:00:00.000Z
+        id: 1
+        cantidad: 1200.5
+        empresa: Acme Corp
+        dni: 12345678A
+    Cliente:
+      required:
+      - apellidos
+      - direccion
+      - dni
+      - nombre
+      type: object
+      properties:
+        dni:
+          type: string
+          example: 22745870V
+        nombre:
+          type: string
+          example: Maria
+        apellidos:
+          type: string
+          example: Jover Espi
+        direccion:
+          type: string
+          example: Calle Alicante
+        telefono:
+          type: string
+          example: "666123456"
+        email:
+          type: string
+          example: maria@email.com
+      example:
+        apellidos: Jover Espi
+        direccion: Calle Alicante
+        telefono: "666123456"
+        nombre: Maria
+        dni: 22745870V
+        email: maria@email.com
+    Condicion:
+      type: object
+      properties:
+        idCondicion:
+          type: string
+          example: COND12345
+        descripcion:
+          type: string
+          example: Términos y condiciones del préstamo
+      example:
+        idCondicion: COND12345
+        descripcion: Términos y condiciones del préstamo
+    Cuenta:
+      required:
+      - dni
+      - iban
+      - saldo
+      type: object
+      properties:
+        dni:
+          type: string
+          example: 12345678J
+        iban:
+          type: string
+          example: ES9820385778983000760236
+        saldo:
+          type: number
+          example: 3500.75
+        tipo:
+          type: string
+          example: Ahorro
+        estado:
+          type: string
+          example: activa
+          enum:
+          - activa
+          - inactiva
+          - bloqueada
+        moneda:
+          type: string
+          example: EUR
+      example:
+        tipo: Ahorro
+        estado: activa
+        iban: ES9820385778983000760236
+        moneda: EUR
+        saldo: 3500.75
+        dni: 12345678J
+    FinalizacionDomiciliacion:
+      required:
+      - idSolicitud
+      type: object
+      properties:
+        idSolicitud:
+          type: string
+          example: DOM1234567890
+        observaciones:
+          type: string
+          example: Domiciliación completada correctamente
+    Informe:
+      type: object
+      properties:
+        idInforme:
+          type: string
+          example: JUS987654321
+        descripcion:
+          type: string
+          example: Informe de operación realizada
+      example:
+        descripcion: Informe de operación realizada
+        idInforme: JUS987654321
+    InformeBody:
+      required:
+      - descripcion
+      - tipo_informe
+      type: object
+      properties:
+        tipo_informe:
+          type: string
+          example: retiro
+          enum:
+          - deposito
+          - transaccion
+          - retiro
+          - validacion
+          - domiciliacion
+          - prestamo
+        descripcion:
+          type: string
+          example: Detalles de la transacción realizada
+    InformeConcesionPrestamoBody:
+      required:
+      - clienteId
+      - detallesConcesion
+      type: object
+      properties:
+        clienteId:
+          type: string
+          description: ID del cliente a quien se le concede el préstamo
+          example: "1234567890"
+        detallesConcesion:
+          type: string
+          description: Detalles específicos sobre la concesión del préstamo
+          example: "Su solicitud de préstamo por 10,000€ ha sido aprobada con una\
+            \ tasa de interés del 5% anual."
+    InformeDenegacionPrestamoBody:
+      required:
+      - clienteId
+      - detallesDenegacion
+      type: object
+      properties:
+        clienteId:
+          type: string
+          description: ID del cliente a quien se le deniega el préstamo
+          example: "1234567890"
+        detallesDenegacion:
+          type: string
+          description: Detalles específicos sobre la razón de la denegación del préstamo
+          example: Su puntuación de crédito no cumple con los requisitos mínimos necesarios.
+    LimitesDeposito:
+      type: object
+      properties:
+        tipoCliente:
+          type: string
+          example: particular
+        limitePorOperacion:
+          type: number
+          example: 3000
+        limiteDiario:
+          type: number
+          example: 5000
+        limiteMensual:
+          type: number
+          example: 20000
+      example:
+        limiteMensual: 20000
+        tipoCliente: particular
+        limiteDiario: 5000
+        limitePorOperacion: 3000
+    NotificacionConcesionPrestamoBody:
+      required:
+      - dni
+      - idPrestamo
+      - mensaje
+      type: object
+      properties:
+        dni:
+          type: string
+          description: ID del cliente a quien se le concede el préstamo
+          example: "12345678A"
+        idPrestamo:
+          type: string
+          description: ID del prestamo 
+          example: "PRE123456789"
+        mensaje:
+          type: string
+          description: Mensaje de concesión del préstamo
+          example: "Lamentamos informarle que su solicitud ha sido denegada."
+    NotificacionDenegacionPrestamoBody:
+      required:
+      - dni
+      - idPrestamo
+      - mensaje
+      type: object
+      properties:
+        dni:
+          type: string
+          description: ID del cliente a quien se le concede el préstamo
+          example: "12345678A"
+        idPrestamo:
+          type: string
+          description: ID del prestamo 
+          example: "PRE123456789"
+        mensaje:
+          type: string
+          description: Mensaje de concesión del préstamo
+          example: "Lamentamos informarle que su solicitud ha sido denegada."
+    NotificacionGeneral:
+      required:
+      - destinatario
+      - mensaje
+      type: object
+      properties:
+        destinatario:
+          type: string
+          example: cliente@email.com
+        mensaje:
+          type: string
+          example: Mensaje personalizado
+        tipo:
+          type: string
+          example: informativa
+    NotificacionErrorBody:
+      required:
+      - descripcionError
+      - iban
+      - mensaje
+      type: object
+      properties:
+        iban:
+          type: string
+          example: ES8823100001180000012345
+        descripcionError:
+          type: string
+          example: Fondos insuficientes para completar la transacción
+        mensaje:
+          type: string
+          example: "La transacción ha fallado debido a [motivo]."
+    NotificacionExitoBody:
+      required:
+      - iban
+      type: object
+      properties:
+        iban:
+          type: string
+          example: ES7100301234567890123456
+    Prestamo:
+      required:
+      - dni
+      - idPrestamo
+      - monto
+      - plazo
+      - tasaInteres
+      type: object
+      properties:
+        idPrestamo:
+          type: string
+          example: PRE123456789
+        dni:
+          type: string
+          example: 12345678A
+        monto:
+          type: number
+          example: 15000
+        plazo:
+          type: integer
+          example: 24
+        tasaInteres:
+          type: number
+          format: float
+          example: 5.5
+        estado:
+          type: string
+          example: activo
+          enum:
+          - activo
+          - pagado
+          - embargado
+      example:
+        estado: activo
+        monto: 15000
+        plazo: 24
+        idPrestamo: PRE123456789
+        tasaInteres: 5.5
+        dni: 12345678A
+    RespuestaDomiciliacion:
+      type: object
+      properties:
+        idSolicitud:
+          type: string
+          example: DOM1234567890
+        estado:
+          type: string
+          example: iniciada
+        fechaCreacion:
+          type: string
+          format: date-time
+          example: 2025-03-25T14:30:00Z
+      example:
+        estado: iniciada
+        fechaCreacion: 2025-03-25T14:30:00.000Z
+        idSolicitud: DOM1234567890
+    ResultadoValidacion:
+      type: object
+      properties:
+        valido:
+          type: boolean
+          example: true
+        errores:
+          type: array
+          example:
+          - El campo dirección es obligatorio
+          items:
+            type: string
+      example:
+        valido: true
+        errores:
+        - El campo dirección es obligatorio
+    ResultadoValidacionFondos:
+      type: object
+      properties:
+        origenLegitimo:
+          type: boolean
+          example: true
+        nivelRiesgo:
+          type: string
+          example: bajo
+          enum:
+          - bajo
+          - medio
+          - alto
+        observaciones:
+          type: string
+          example: Fondos verificados correctamente
+      example:
+        nivelRiesgo: bajo
+        observaciones: Fondos verificados correctamente
+        origenLegitimo: true
+    ResultadoValidacionMoneda:
+      type: object
+      properties:
+        aceptada:
+          type: boolean
+          example: true
+        codigoMoneda:
+          type: string
+          example: EUR
+        tasaConversion:
+          type: number
+          example: 1
+      example:
+        codigoMoneda: EUR
+        aceptada: true
+        tasaConversion: 1
+    ResultadoVerificacion:
+      type: object
+      properties:
+        verificado:
+          type: boolean
+          example: true
+        discrepancias:
+          type: array
+          example:
+          - El teléfono no coincide con el registrado
+          items:
+            type: string
+      example:
+        verificado: true
+        discrepancias:
+        - El teléfono no coincide con el registrado
+    SolicitudDomiciliacion:
+      required:
+      - clienteDni
+      - conceptoDomiciliacion
+      - iban
+      type: object
+      properties:
+        clienteDni:
+          type: string
+          example: 12345678A
+        iban:
+          type: string
+          example: ES9820385778983000760236
+        conceptoDomiciliacion:
+          type: string
+          example: Recibo mensual
+        periodicidad:
+          type: string
+          example: mensual
+          enum:
+          - mensual
+          - trimestral
+          - semestral
+          - anual
+        importeMaximo:
+          type: number
+          example: 150.75
+        fechaInicio:
+          type: string
+          format: date
+    SolicitudInforme:
+      required:
+      - idSolicitud
+      type: object
+      properties:
+        idSolicitud:
+          type: string
+          example: DOM1234567890
+        tipoInforme:
+          type: string
+          example: detallado
+          enum:
+          - resumen
+          - detallado
+        formatoSalida:
+          type: string
+          example: pdf
+          enum:
+          - pdf
+          - xml
+          - json
+    Tarifa:
+      required:
+      - valor
+      type: object
+      properties:
+        valor:
+          type: number
+          example: 0.75
+      example:
+        valor: 0.75
+    Transaccion:
+      type: object
+      properties:
+        iban:
+          type: string
+          example: ES9100302028005000000222
+        cantidad:
+          type: number
+          example: 350.5
+        concepto:
+          type: string
+          example: Transferencia recibida
+        tipo_transaccion:
+          type: string
+          example: retiro
+          enum:
+          - deposito
+          - transferencia
+          - retiro
+        codigo_moneda:
+          type: string
+          example: EUR
+        estado:
+          type: string
+          example: pendiente
+          enum:
+          - pendiente
+          - completada
+          - rechazada
+      example:
+        iban: ES9100302028005000000222
+        cantidad: 350.5
+        tipo_transaccion: retiro
+        concepto: Transferencia recibida
+        codigo_moneda: EUR
+        estado: pendiente
+    SaldoActualizarBody:
+      required:
+      - iban
+      - nuevoSaldo
+      type: object
+      properties:
+        iban:
+          type: string
+          example: ES9820385778983000760236
+        nuevoSaldo:
+          type: number
+          example: 3500.75
+        moneda:
+          type: string
+          example: EUR
+    TarifaActualizarBody:
+      required:
+      - nuevaTarifa
+      - tipoTransferencia
+      type: object
+      properties:
+        tipoTransferencia:
+          type: string
+          example: internacional
+        nuevaTarifa:
+          type: number
+          example: 15.5
+        moneda:
+          type: string
+          example: EUR
+    Aval:
+      required:
+      - dni
+      - nombre
+      - telefono
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        dni:
+          type: string
+          example: 44556677Z
+        nombre:
+          type: string
+          example: Jorge Ruiz
+        telefono:
+          type: string
+          example: "600123987"
+        direccion:
+          type: string
+          example: Av. del Mar 45
+        email:
+          type: string
+          example: jorge@example.com
+        tipo_garantia:
+          type: string
+          example: personal
+      example:
+        direccion: Av. del Mar 45
+        id: 1
+        telefono: "600123987"
+        nombre: Jorge Ruiz
+        tipo_garantia: personal
+        dni: 44556677Z
+        email: jorge@example.com
+    InformeDetallado:
+      type: object
+      properties:
+        idInforme:
+          type: string
+          example: INF987654321
+        idSolicitud:
+          type: string
+          example: DOM1234567890
+        fechaGeneracion:
+          type: string
+          format: date-time
+          example: 2025-03-25T14:40:00Z
+        formato:
+          type: string
+          example: pdf
+        contenido:
+          type: string
+          format: binary
+      example:
+        contenido: ""
+        idInforme: INF987654321
+        formato: pdf
+        fechaGeneracion: 2025-03-25T14:40:00.000Z
+        idSolicitud: DOM1234567890
